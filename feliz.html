@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FELIZ AÑO NUEVO · SECRET UNIVERSE ✦</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{min-height:100vh;overflow:hidden;font-family:Arial,sans-serif;background:#080719;color:white;transition:background 1s}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.screen{position:fixed;inset:0;display:flex;justify-content:center;align-items:center;padding:20px;z-index:2;overflow-y:auto}
+.hidden{display:none!important}
+.card{width:100%;max-width:440px;padding:31px 23px;text-align:center;border-radius:30px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.23);backdrop-filter:blur(20px);box-shadow:0 0 50px #bd75ff30;animation:appear .8s ease;max-height:92vh;overflow-y:auto}
+@keyframes appear{from{opacity:0;transform:translateY(25px)}to{opacity:1;transform:translateY(0)}}
+.logo{color:#f3d4ff;letter-spacing:3px;font-size:10px;margin-bottom:18px}
+h1{font-size:27px;margin:13px 0}
+.description{color:#e8d9f4;line-height:1.9;margin:17px 0 23px;font-size:14px}
+input{width:100%;padding:16px;border-radius:15px;border:1px solid #d5a5f2;background:#ffffff10;color:white;text-align:center;font-size:18px;outline:none}
+input::placeholder{color:#d8c6e8}
+button{padding:14px 26px;border:0;border-radius:30px;background:linear-gradient(90deg,#e1b0ff,#ffc2df);color:#321341;font-weight:bold;margin-top:18px;font-size:14px;cursor:pointer}
+.back{background:#ffffff18;color:white;border:1px solid #ffffff50}
+.world{margin:15px 0}
+.photo{width:110px;height:110px;object-fit:cover;border-radius:50%;box-shadow:0 0 25px rgba(255,255,255,0.25);}
+.text{line-height:2;color:#fff0ff;margin:17px 0;font-size:15px}
+.wish{padding:14px 15px;border-radius:17px;margin:16px 0;background:#ffffff12;border:1px solid #ffffff24;color:#fff4ce;line-height:1.8;font-size:14px}
+.small{color:#d6c1e9;font-size:10px;letter-spacing:3px;margin-top:23px}
+#提示{color:#ffb6d7;margin-top:13px;min-height:20px;font-size:13px}
+.heart{animation:heartbeat 1.3s infinite;filter:drop-shadow(0 0 22px #ff5ca8)}
+@keyframes heartbeat{50%{transform:scale(1.13)}}
+.float{animation:floating 3s infinite ease-in-out}
+@keyframes floating{50%{transform:translateY(-13px) rotate(7deg)}}
+.rose{animation:rose 4s infinite ease-in-out}
+@keyframes rose{50%{transform:rotate(9deg) scale(1.08)}}
+.fire{animation:fire 1s infinite alternate}
+@keyframes fire{to{transform:scale(1.18)}}
+.snow{animation:snow 3s infinite ease-in-out}
+@keyframes snow{50%{transform:translateY(-10px) rotate(12deg)}}
+.envelope-wrap{display:flex;justify-content:center;margin:20px auto 10px}
+.envelope{position:relative;width:140px;height:92px;border:0;border-radius:8px;margin:0;padding:0;background:linear-gradient(145deg,#ffe1f0,#ed9ac8);box-shadow:0 12px 30px #08071970;cursor:pointer;overflow:visible}
+.envelope:before{content:"";position:absolute;inset:0;background:linear-gradient(140deg,transparent 49%,#e88cbd 50%) left bottom/50% 100% no-repeat,linear-gradient(220deg,transparent 49%,#f6b6d8 50%) right bottom/50% 100% no-repeat;z-index:2}
+.envelope:after{content:"";position:absolute;left:0;right:0;top:0;margin:auto;width:0;height:0;border-left:70px solid transparent;border-right:70px solid transparent;border-top:53px solid #f7b7d9;transform-origin:top;transition:transform .55s;z-index:3}
+.envelope .seal{position:absolute;z-index:4;left:50%;top:48%;transform:translate(-50%,-50%);font-size:24px;transition:opacity .3s}
+.envelope.open:after{transform:rotateX(180deg);z-index:0}
+.envelope.open .seal{opacity:0}
+.envelope-hint{font-size:12px;color:#f0d7ec;margin-top:8px}
+#信件{max-height:0;opacity:0;overflow:hidden;transform:translateY(-8px);transition:max-height .8s ease,opacity .6s ease,transform .6s ease}
+#信件.open{max-height:260px;opacity:1;transform:translateY(0);margin-top:15px}
+.letter-paper{padding:17px 15px;border-radius:16px;background:linear-gradient(145deg,#fff1f7,#f8d9eb);color:#613653;line-height:1.9;font-size:14px}
+@media(max-width:450px){h1{font-size:24px}.photo{width:95px;height:95px}.card{padding:26px 19px}}
+</style>
+</head>
+<body>
+<canvas id="fondo"></canvas>
+<section class="screen" id="inicio">
+<div class="card">
+<div class="logo">✦ SECRET UNIVERSE · AÑO NUEVO ✦</div>
+<h1>¡FELIZ AÑO NUEVO!</h1>
+<p class="description">Seis personas especiales, seis mundos diferentes.<br>¡Cada mundo tiene un deseo de Año Nuevo para ti!</p>
+<input id="password" type="password" placeholder="INTRODUCE TU CONTRASEÑA" autocomplete="off">
+<button onclick="entrar()">✦ DESCUBRIR MI FELICITACIÓN ✦</button>
+<p id="提示"></p>
+<div class="small">SEIS MUNDOS · UN AÑO LLENO DE POSIBILIDADES</div>
+</div>
+</section>
+<section class="screen hidden" id="mundo"><div class="card" id="contenido"></div></section>
+
+<script>
+const fondo=document.getElementById("fondo"),ctx=fondo.getContext("2d");
+let particles=[],timer=null,raf;
+function resize(){fondo.width=innerWidth;fondo.height=innerHeight}
+resize();addEventListener("resize",resize);
+function createParticles(){
+ particles=[];
+ for(let i=0;i<115;i++)particles.push({x:Math.random()*fondo.width,y:Math.random()*fondo.height,size:Math.random()*2+1,speed:Math.random()*.55+.12});
+}
+function animate(){
+ ctx.clearRect(0,0,fondo.width,fondo.height);
+ particles.forEach(p=>{p.y+=p.speed;if(p.y>fondo.height){p.y=0;p.x=Math.random()*fondo.width}
+ ctx.fillStyle="rgba(255,255,255,.82)";ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill()});
+ raf=requestAnimationFrame(animate);
+}
+createParticles();animate();
+
+function entrar(){
+ const clave=document.getElementById("password").value.trim();
+ const inicio=document.getElementById("inicio"),mundo=document.getElementById("mundo"),contenido=document.getElementById("contenido");
+ let html="",bg="";
+ if(clave==="Matias"){
+  bg="radial-gradient(circle,#a52d72,#210b3c)";
+  html=`<div class="logo">MUNDO 01 · BRILLO Y CARIÑO</div><div class="world heart"><img src="matias.jpg" class="photo" alt="Matias"></div>
+  <h1>¡FELIZ AÑO NUEVO!</h1><p class="text">¡Que este nuevo año esté lleno de amor, alegría y momentos inolvidables!</p>
+  <div class="wish">✨ Te deseo un año precioso, con mucha felicidad, personas que te quieran y mil razones para sonreír. ¡Que todos tus sueños bonitos se acerquen!</div>`;
+ }else if(clave==="Pablo"){
+  bg="radial-gradient(circle,#36579d,#080d2c)";
+  html=`<div class="logo">MUNDO 02 · UN DESEO EN UNA CARTA</div><div class="world"><img src="pablo.jpg" class="photo" alt="Pablo"></div><h1>¡UNA FELICITACIÓN PARA TI!</h1>
+  <p class="text">He guardado un deseo especial para tu nuevo año.</p>
+  <div class="envelope-wrap"><button class="envelope" id="sobre" onclick="abrirCarta()" aria-label="Abrir la carta"><span class="seal">✨</span></button></div>
+  <p class="envelope-hint">Toca el sobre para abrir tu felicitación</p>
+  <div id="信件"><div class="letter-paper"><strong>¡Feliz Año Nuevo!</strong><br>Que los próximos doce meses te regalen aventuras, salud, buenas amistades y muchísimas alegrías. Que nunca te falten motivos para ilusionarte. ¡Un abrazo y lo mejor para este año! 💫</div></div>`;
+ }else if(clave==="Giovanni"){
+  bg="radial-gradient(circle,#54216f,#10051e)";
+  html=`<div class="logo">MUNDO 03 · NOCHE DE CELEBRACIÓN</div><div class="world fire"><img src="giovanni.jpg" class="photo" alt="Giovanni"></div><h1>¡FELIZ AÑO NUEVO!</h1>
+  <p class="text">¡Que tu año comience con luz y emoción!<br>Que cada mes traiga una nueva aventura,<br>logros que celebrar y sorpresas increíbles.</p>
+  <div class="wish">🥂 ¡Por un año espectacular, lleno de buenos momentos y nuevas oportunidades!</div>`;
+  empezarFuegos();
+ }else if(clave==="Andy"){
+  bg="radial-gradient(circle,#8c2451,#26091f)";
+  html=`<div class="logo">MUNDO 04 · JARDÍN DE NUEVOS COMIENZOS</div><div class="world rose"><img src="andy.jpg" class="photo" alt="Andy"></div><h1>¡FELIZ AÑO NUEVO!</h1>
+  <p class="text">Que este año florezcan todas las cosas buenas en tu vida.</p>
+  <div class="wish">🌷 Te deseo días llenos de calma, amistad, ilusión y pequeños momentos que te hagan muy feliz. ¡Que sea un año maravilloso!</div>`;
+ }else if(clave==="Jesus"){
+  bg="radial-gradient(circle,#6845a5,#170c36)";
+  html=`<div class="logo">MUNDO 05 · SUEÑOS Y AVENTURAS</div><div class="world float"><img src="jesus.jpg" class="photo" alt="Jesus"></div><h1>¡FELIZ AÑO NUEVO!</h1>
+  <p class="text">Un año nuevo es una página en blanco: ¡llénala de aventuras!</p>
+  <div class="wish">🌟 Te deseo valentía para perseguir tus sueños, energía para probar cosas nuevas y muchas alegrías inesperadas. ¡Este año puede ser increíble!</div>`;
+ }else if(clave==="Kevin"){
+  bg="radial-gradient(circle,#345b91,#080d24)";
+  html=`<div class="logo">MUNDO 06 · MAGIA DE INVIERNO</div><div class="world snow"><img src="kevin.jpg" class="photo" alt="Kevin"></div><h1>¡FELIZ AÑO NUEVO!</h1>
+  <p class="text">Que cada noche te traiga paz y cada amanecer nuevas ilusiones.</p>
+  <div class="wish">🌙 Te deseo un año tranquilo y bonito, lleno de salud, buenos recuerdos, esperanza y sueños que se hagan realidad. ¡Brilla a tu manera!</div>`;
+ }else{
+  document.getElementById("提示").textContent="Contraseña incorrecta. ¡Inténtalo de nuevo! ✦";return;
+ }
+ document.body.style.background=bg;
+ contenido.innerHTML=html+`<button class="back" onclick="volver()">← VOLVER AL INICIO</button><div class="small">✦ FELIZ AÑO NUEVO ✦</div>`;
+ inicio.classList.add("hidden");mundo.classList.remove("hidden");
+}
+function abrirCarta(){
+ const carta=document.getElementById("信件"),sobre=document.getElementById("sobre");
+ carta.classList.toggle("open");sobre.classList.toggle("open");
+}
+function empezarFuegos(){
+ clearInterval(timer);
+ timer=setInterval(()=>{
+  if(document.getElementById("mundo").classList.contains("hidden")){clearInterval(timer);return}
+  for(let i=0;i<25;i++)particles.push({x:Math.random()*fondo.width,y:Math.random()*fondo.height*.6,size:Math.random()*3+1,speed:Math.random()*2});
+  if(particles.length>320)particles.splice(0,100);
+ },650);
+}
+function volver(){
+ clearInterval(timer);document.getElementById("mundo").classList.add("hidden");document.getElementById("inicio").classList.remove("hidden");
+ document.getElementById("password").value="";document.getElementById("提示").textContent="";
+ document.body.style.background="#080719";createParticles();
+}
+document.getElementById("password").addEventListener("keydown",e=>{if(e.key==="Enter")entrar()});
+</script>
+</body>
+</html>
